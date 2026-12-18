@@ -26,7 +26,8 @@ Every schema.org type is an entity class in `JDZ\JsonLd\` extending `Entity`:
   offer count, an `ItemList`'s item count) and recurses into nested entities.
 - `export(bool $pretty = true)` returns the
   `<script type="application/ld+json">` block — an empty string for an entity
-  created without context.
+  created without context. `<` and `>` in a value are written as JSON
+  escapes, so a value cannot close the `<script>` element.
 - `get()` / `set()` / `has()` / `clear()` read and write any property; `set()`
   skips empty values.
 
@@ -133,6 +134,8 @@ composer test
 ```
 
 ## Changelog
+
+- **1.0.7** - `export()` escapes `<` and `>` in the JSON (`JSON_HEX_TAG`): a value containing `</script>` (a title, a product name) used to close the `<script>` element and let the rest be read as HTML. The decoded JSON is unchanged.
 
 - **1.0.6** - `Entity::set()` keeps a zero (`0`, `0.0`, `'0'`): a free offer's price `"0"` used to be dropped. Empty values (`''`, `null`, `false`, `[]`) are still skipped.
 
