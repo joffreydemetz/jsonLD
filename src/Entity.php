@@ -42,10 +42,11 @@ class Entity implements \JsonSerializable
     $str = '';
 
     if (true === $this->inContext) {
+      // JSON_HEX_TAG writes < and > as \u003C and \u003E: a value holding
+      // "</script>" cannot close the element (the decoded JSON is the same)
+      $mask = \JSON_HEX_TAG | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PARTIAL_OUTPUT_ON_ERROR;
       if (true === $pretty) {
-        $mask = \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PARTIAL_OUTPUT_ON_ERROR;
-      } else {
-        $mask = \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PARTIAL_OUTPUT_ON_ERROR;
+        $mask |= \JSON_PRETTY_PRINT;
       }
 
       $str  = '<script type="application/ld+json">' . \PHP_EOL;

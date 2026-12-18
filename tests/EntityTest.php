@@ -127,6 +127,36 @@ class EntityTest extends TestCase
 
         $this->assertStringContainsString('"@type":"Person"', $html);
     }
+    public function testExportKeepsAValueInsideTheScriptElement(): void
+    {
+        $entity = new PersonEntity(true);
+        $entity->make('x</script><script>alert(1)</script>');
+
+        foreach ([true, false] as $pretty) {
+            $html = $entity->export($pretty);
+
+            // one closing tag, the block's own
+            $this->assertSame(1, substr_count(strtolower($html), '</script'));
+            $this->assertStringNotContainsString('<script>', $html);
+
+            // the JSON reads back to the same value
+            $json = substr($html, strpos($html, '>') + 1, strrpos($html, '</script>') - strpos($html, '>') - 1);
+            $this->assertSame('x</script><script>alert(1)</script>', json_decode($json, true)['name']);
+        }
+    }
+
+    public function testExportKeepsSlashesAndUnicodeReadable(): void
+    {
+        $entity = new PersonEntity(true);
+        $entity->make('Élodie');
+        $entity->set('url', 'https://example.com/a');
+
+        $html = $entity->export(false);
+
+        $this->assertStringContainsString('"name":"Élodie"', $html);
+        $this->assertStringContainsString('"url":"https://example.com/a"', $html);
+    }
+
 
     public function testJsonSerialize(): void
     {
