@@ -18,13 +18,13 @@ try {
         );
 
     echo 'BlogPostingJsonLD' . "\n";
-    echo $BlogPostingJsonLD->export($pretty) . "\n\n";;
+    echo $BlogPostingJsonLD->export($pretty) . "\n\n";
 
     $GeoCoordinatesJsonLD = (new \JDZ\JsonLd\GeoCoordinatesEntity(true))
         ->make('43.92370387039706', '1.781505605753222');
 
     echo 'GeoCoordinatesJsonLD' . "\n";
-    echo $GeoCoordinatesJsonLD->export($pretty) . "\n\n";;
+    echo $GeoCoordinatesJsonLD->export($pretty) . "\n\n";
 
     //$jsonLd = (new \JDZ\JsonLd\ItemListEntity(true))
     //    ->make($this->router->getCurrentUrl(), $total);
@@ -32,4 +32,3 @@ try {
 } catch (\Throwable $e) {
     echo $e->getMessage();
 }
-exit();

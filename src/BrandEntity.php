@@ -10,10 +10,17 @@ namespace JDZ\JsonLd;
 use JDZ\JsonLd\Entity;
 use JDZ\JsonLd\ImageObjectEntity;
 
+/**
+ * schema.org Brand.
+ */
 class BrandEntity extends Entity
 {
   protected string $type = 'Brand';
 
+  /**
+   * @param string $logo  The logo URL, as is (setLogo() takes an ImageObject)
+   * @return $this
+   */
   public function make(string $name, string $logo = '', string $url = '')
   {
     $this->set('name', $name);
@@ -23,6 +30,7 @@ class BrandEntity extends Entity
     return $this;
   }
 
+  /** @return $this */
   public function setLogo(ImageObjectEntity $logo)
   {
     $this->set('logo', $logo);

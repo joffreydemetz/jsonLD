@@ -12,10 +12,19 @@ use JDZ\JsonLd\WebPageEntity;
 use JDZ\JsonLd\PersonEntity;
 use JDZ\JsonLd\OrganizationEntity;
 
+/**
+ * schema.org BlogPosting, its page as mainEntityOfPage.
+ */
 class BlogPostingEntity extends Entity
 {
   protected string $type = 'BlogPosting';
 
+  /**
+   * Sets the page, headline, abstract, image and dates; an author name gives a Person, a
+   * publisher name an Organization (without logo, so nothing is downloaded).
+   *
+   * @return $this
+   */
   public function make(string $url, string $headline, string $abstract, string $datePublished, string $image, string $author = '', string $dateModified = '', string $publisher = '')
   {
     $this->setMainEntityOfPage(
@@ -46,6 +55,7 @@ class BlogPostingEntity extends Entity
     return $this;
   }
 
+  /** @return $this */
   public function setMainEntityOfPage(WebPageEntity $mainEntityOfPage)
   {
     $this->set('mainEntityOfPage', $mainEntityOfPage);
@@ -53,6 +63,7 @@ class BlogPostingEntity extends Entity
     return $this;
   }
 
+  /** @return $this */
   public function setAuthor(PersonEntity $author)
   {
     $this->set('author', $author);
@@ -60,6 +71,7 @@ class BlogPostingEntity extends Entity
     return $this;
   }
 
+  /** @return $this */
   public function setPublisher(OrganizationEntity $publisher)
   {
     $this->set('publisher', $publisher);

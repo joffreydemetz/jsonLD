@@ -77,6 +77,39 @@ class AggregateOfferEntityTest extends TestCase
         $this->assertEquals('10', $agg->get('offerCount'));
     }
 
+    /** 1.1.0: prices compare as numbers, a decimal comma included ('9,90' was above '12,90') */
+    public function testValidateComparesPricesAsNumbers(): void
+    {
+        $agg = (new AggregateOfferEntity())->init();
+        $agg->addOfferItem((new OfferEntity())->make('9,90', 'EUR'));
+        $agg->addOfferItem((new OfferEntity())->make('12,90', 'EUR'));
+        $agg->addOfferItem((new OfferEntity())->make('100', 'EUR'));
+        $agg->validate();
+
+        $this->assertSame(['9,90', '100'], [$agg->get('lowPrice'), $agg->get('highPrice')]);
+    }
+
+    /** 1.1.0: an offer without a price is left out (it made both bounds disappear) */
+    public function testValidateSkipsAnOfferWithoutPrice(): void
+    {
+        $agg = (new AggregateOfferEntity())->init();
+        $agg->addOfferItem((new OfferEntity())->make('5', 'EUR'));
+        $agg->addOfferItem((new OfferEntity())->make('', 'EUR'));
+        $agg->addOfferItem((new OfferEntity())->make('8', 'EUR'));
+        $agg->validate();
+
+        $this->assertSame(['5', '8', 'EUR', 3], [$agg->get('lowPrice'), $agg->get('highPrice'), $agg->get('priceCurrency'), $agg->get('offerCount')]);
+    }
+
+    /** 1.1.0: an aggregate with no offer validates (a warning, then a TypeError) */
+    public function testValidateWithoutOffers(): void
+    {
+        $agg = (new AggregateOfferEntity())->validate();
+
+        $this->assertSame(0, $agg->get('offerCount'));
+        $this->assertFalse($agg->has('lowPrice'));
+    }
+
     public function testInit(): void
     {
         $agg = new AggregateOfferEntity();

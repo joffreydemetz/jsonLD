@@ -12,7 +12,7 @@ composer require jdz/jsonld
 
 ## Requirements
 
-- PHP >= 8.2 (no other dependency)
+- PHP 8.2 or higher (tested on PHP 8.2 to 8.6), no other dependency
 
 ## How it works
 
@@ -22,14 +22,29 @@ Every schema.org type is an entity class in `JDZ\JsonLd\` extending `Entity`:
   entity: it carries `@context` and is the one that exports. Nested entities
   keep the default `false`.
 - `make(...)` sets the type's main properties and returns the entity.
-- `validate()` completes derived values (an `AggregateOffer`'s price range and
-  offer count, an `ItemList`'s item count) and recurses into nested entities.
+- `validate()` completes derived values and recurses into nested entities: an
+  `AggregateOffer`'s currency, price range and offer count, an `ItemList`'s item
+  count. Each only when it is not set, so the values given to `make()` win: an
+  `ItemListEntity::make($url, $count)` keeps `$count`. Prices compare as numbers
+  (`9,90` reads 9.90) and keep their form; an offer without a numeric price is
+  left out of the range.
 - `export(bool $pretty = true)` returns the
   `<script type="application/ld+json">` block — an empty string for an entity
   created without context. `<` and `>` in a value are written as JSON
   escapes, so a value cannot close the `<script>` element.
 - `get()` / `set()` / `has()` / `clear()` read and write any property; `set()`
-  skips empty values.
+  skips empty values (`null`, `''`, `false`, `[]`) and keeps a zero. The
+  properties are the public `$json` array (nested entities stay objects there);
+  `jsonSerialize()` returns it, so `json_encode($entity)` gives the JSON alone.
+- `urlToImageObjectEntity($url)` (on any entity) and `ImageObjectEntity::make($url)`
+  read the image for its width and height: a remote URL is **downloaded while
+  the page renders** (PHP's socket timeout applies), and an unreadable image just
+  has no size. `OrganizationEntity::make()` does it for a non-empty `$logo`.
+
+Lists: `ItemListEntity::make()` (and `BreadcrumbListEntity`'s) **empties the
+list**, so call it first, then add the items; positions are numbered 1, 2, … per
+list. `ProductEntity::addOffer()` sets the one offer, replacing any previous one
+(`addOffers()` takes an `AggregateOfferEntity` for several).
 
 ## Usage
 
@@ -118,7 +133,7 @@ echo $crumbs->validate()->export(false);
 | `SellerEntity` | same as `OrganizationEntity` | |
 | `BrandEntity` | `$name, $logo = '', $url = ''` | `setLogo()` |
 | `ProductEntity` | `$name, $sku, $description, $image, $url` | `setBrand()`, `setLogo()`, `addOffer()`, `addOffers()` (an `AggregateOfferEntity`) |
-| `OfferEntity` | `$price, $priceCurrency, $availability = AVAILABLE_IN_STOCK, $condition = CONDITION_NEW` | `setAvailability()`, `setItemCondition()`, `setCategory()`, `setUrl()`, `setSeller()`; `AVAILABLE_*` / `CONDITION_*` constants |
+| `OfferEntity` | `$price, $priceCurrency, $availability = AVAILABLE_IN_STOCK, $condition = CONDITION_NEW` | `setAvailability()`, `setItemCondition()`, `setCategory()`, `setUrl()`, `setSeller()`; `AVAILABLE_*` availabilities and `CONDITION_*` conditions (`CONDITION_USED` since 1.1.0; `AVAILABLE_USED`, the same value, is deprecated). An unknown availability is taken as in stock, an unknown condition as new. |
 | `AggregateOfferEntity` | `$lowPrice, $highPrice, $priceCurrency, $offerCount` | `init()`, `addOfferItem()` |
 | `ItemListEntity` | `$url, int $numberOfItems` | `addListItem()`, `addListItemWithUrl()` |
 | `BreadcrumbListEntity` | same as `ItemListEntity` | |
@@ -135,15 +150,7 @@ composer test
 
 ## Changelog
 
-- **1.0.7** - `export()` escapes `<` and `>` in the JSON (`JSON_HEX_TAG`): a value containing `</script>` (a title, a product name) used to close the `<script>` element and let the rest be read as HTML. The decoded JSON is unchanged.
-
-- **1.0.6** - `Entity::set()` keeps a zero (`0`, `0.0`, `'0'`): a free offer's price `"0"` used to be dropped. Empty values (`''`, `null`, `false`, `[]`) are still skipped.
-
-- **1.0.5** - `ImageObjectEntity::make()` no longer emits a PHP warning when the image cannot be read (missing file, unreachable host): the entity just carries no width/height.
-- **1.0.4** - List and offer positions are numbered per instance: a second `ItemListEntity`, `BreadcrumbListEntity` or `AggregateOfferEntity` in the same request starts again at 1 (a shared static counter used to continue the numbering). `ProductEntity::addOffer()`'s `$index` is documented as unused.
-- **1.0.3** - PHP >= 8.2; unit test suite.
-- **1.0.1 / 1.0.2** - License and README updates.
-- **1.0.0** - Initial release.
+See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) lists what 2.0.0 changes.
 
 ## License
 

@@ -10,6 +10,10 @@ namespace JDZ\JsonLd;
 use JDZ\JsonLd\Entity;
 use JDZ\JsonLd\SellerEntity;
 
+/**
+ * schema.org Offer: price, currency, availability, item condition.
+ * The AVAILABLE_* constants are the availabilities, CONDITION_* the item conditions.
+ */
 class OfferEntity extends Entity
 {
   const AVAILABLE_IN_STOCK = 'InStock';
@@ -25,7 +29,9 @@ class OfferEntity extends Entity
   const CONDITION_NEW = 'NewCondition';
   const CONDITION_DAMAGED = 'DamagedCondition';
   const CONDITION_REFURBISHED = 'RefurbishedCondition';
-  const AVAILABLE_USED = 'UsedCondition';
+  const CONDITION_USED = 'UsedCondition';
+  /** @deprecated since 1.1.0, removed in 2.0.0: a condition, use CONDITION_USED */
+  const AVAILABLE_USED = self::CONDITION_USED;
 
   protected array $validAvailableStatus = [
     self::AVAILABLE_DISCOUNTINUED,
@@ -43,11 +49,15 @@ class OfferEntity extends Entity
     self::CONDITION_NEW,
     self::CONDITION_DAMAGED,
     self::CONDITION_REFURBISHED,
-    self::AVAILABLE_USED,
+    self::CONDITION_USED,
   ];
 
   protected string $type = 'Offer';
 
+  /**
+   * @param string $price  As written: `'0'` is kept (a free offer)
+   * @return $this
+   */
   public function make(string $price, string $priceCurrency, string $availability = self::AVAILABLE_IN_STOCK, string $condition = self::CONDITION_NEW)
   {
     $this->set('price', $price);
@@ -59,6 +69,11 @@ class OfferEntity extends Entity
     return $this;
   }
 
+  /**
+   * An AVAILABLE_* value; any other is taken as AVAILABLE_IN_STOCK.
+   *
+   * @return $this
+   */
   public function setAvailability(string $availability = self::AVAILABLE_IN_STOCK)
   {
     if (!in_array($availability, $this->validAvailableStatus)) {
@@ -69,6 +84,11 @@ class OfferEntity extends Entity
     return $this;
   }
 
+  /**
+   * A CONDITION_* value; any other is taken as CONDITION_NEW.
+   *
+   * @return $this
+   */
   public function setItemCondition(string $itemCondition = self::CONDITION_NEW)
   {
     if (!in_array($itemCondition, $this->validItemConditionStatus)) {
@@ -79,18 +99,29 @@ class OfferEntity extends Entity
     return $this;
   }
 
+  /**
+   * A product category id (Google's taxonomy).
+   *
+   * @return $this
+   */
   public function setCategory(int $category)
   {
     $this->set('category', $category);
     return $this;
   }
 
+  /**
+   * The offer's page.
+   *
+   * @return $this
+   */
   public function setUrl(string $url)
   {
     $this->set('url', $url);
     return $this;
   }
 
+  /** @return $this */
   public function setSeller(SellerEntity $seller)
   {
     $this->set('seller', $seller);

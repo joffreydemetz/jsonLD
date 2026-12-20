@@ -39,6 +39,15 @@ class GeoAndPlaceEntityTest extends TestCase
         $this->assertTrue($place->has('geo'));
     }
 
+    /** 1.1.0: a coordinate "0" is a coordinate (the equator and the Greenwich meridian had no geo) */
+    public function testPlaceMakeKeepsAZeroCoordinate(): void
+    {
+        $place = (new PlaceEntity())->make('Null Island', '', '0', '0');
+
+        $this->assertTrue($place->has('geo'));
+        $this->assertSame(['0', '0'], [$place->get('geo')->get('latitude'), $place->get('geo')->get('longitude')]);
+    }
+
     public function testPlaceSetGeo(): void
     {
         $place = new PlaceEntity();

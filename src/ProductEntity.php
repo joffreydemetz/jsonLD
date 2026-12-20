@@ -13,10 +13,14 @@ use JDZ\JsonLd\BrandEntity;
 use JDZ\JsonLd\ImageObjectEntity;
 use JDZ\JsonLd\AggregateOfferEntity;
 
+/**
+ * schema.org Product, with a brand and one offer or an AggregateOffer.
+ */
 class ProductEntity extends Entity
 {
   protected string $type = 'Product';
 
+  /** @return $this */
   public function make(string $name, string $sku, string $description, string $image, string $url)
   {
     $this->set('name', $name);
@@ -27,12 +31,14 @@ class ProductEntity extends Entity
     return $this;
   }
 
+  /** @return $this */
   public function setBrand(BrandEntity $brand)
   {
     $this->json['brand'] = $brand;
     return $this;
   }
 
+  /** @return $this */
   public function setLogo(ImageObjectEntity $logo)
   {
     $this->json['logo'] = $logo;
@@ -52,6 +58,11 @@ class ProductEntity extends Entity
     return $this;
   }
 
+  /**
+   * Sets the offers as an AggregateOffer (replacing a single offer set by addOffer()).
+   *
+   * @return $this
+   */
   public function addOffers(AggregateOfferEntity $offers)
   {
     $this->json['offers'] = $offers;

@@ -9,4 +9,7 @@ namespace JDZ\JsonLd;
 
 use JDZ\JsonLd\OrganizationEntity;
 
+/**
+ * The seller of an Offer: an Organization (exported with `"@type": "Organization"`).
+ */
 class SellerEntity extends OrganizationEntity {}

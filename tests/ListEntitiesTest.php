@@ -79,6 +79,12 @@ class ListEntitiesTest extends TestCase
         $this->assertEquals(2, $list->get('numberOfItems'));
     }
 
+    /** 1.1.0: a list with no item validates (a warning, then a TypeError) */
+    public function testItemListValidateWithoutItems(): void
+    {
+        $this->assertSame(0, (new ItemListEntity())->validate()->get('numberOfItems'));
+    }
+
     public function testBreadcrumbListInheritsItemList(): void
     {
         $breadcrumb = new BreadcrumbListEntity();

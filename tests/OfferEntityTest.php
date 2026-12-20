@@ -82,6 +82,15 @@ class OfferEntityTest extends TestCase
         }
     }
 
+    /** 1.1.0: CONDITION_USED, the name AVAILABLE_USED should have had */
+    public function testConditionUsed(): void
+    {
+        $this->assertSame(OfferEntity::AVAILABLE_USED, OfferEntity::CONDITION_USED);
+
+        $offer = (new OfferEntity())->make('5', 'EUR', OfferEntity::AVAILABLE_IN_STOCK, OfferEntity::CONDITION_USED);
+        $this->assertSame('https://schema.org/UsedCondition', $offer->get('itemCondition'));
+    }
+
     public function testSetCategory(): void
     {
         $offer = new OfferEntity();

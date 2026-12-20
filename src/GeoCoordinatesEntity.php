@@ -9,10 +9,14 @@ namespace JDZ\JsonLd;
 
 use JDZ\JsonLd\Entity;
 
+/**
+ * schema.org GeoCoordinates.
+ */
 class GeoCoordinatesEntity extends Entity
 {
   protected string $type = 'GeoCoordinates';
 
+  /** @return $this */
   public function make(string $latitude, string $longitude)
   {
     $this->set('latitude', $latitude);

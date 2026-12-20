@@ -14,7 +14,6 @@ class ImageObjectEntityTest extends TestCase
         // Create a minimal 1x1 PNG
         $img = imagecreatetruecolor(100, 50);
         imagepng($img, $tmpFile);
-        imagedestroy($img);
 
         try {
             $image = new ImageObjectEntity();
@@ -42,13 +41,21 @@ class ImageObjectEntityTest extends TestCase
         $this->assertFalse($image->has('height'));
     }
 
+    /** 1.1.0: a NUL byte is no image either (getimagesize() threw a ValueError, @ or not) */
+    public function testAUrlWithANulByteSetsOnlyTheUrl(): void
+    {
+        $image = (new ImageObjectEntity())->make("https://example.com/a\0b.jpg");
+
+        $this->assertSame("https://example.com/a\0b.jpg", $image->get('url'));
+        $this->assertFalse($image->has('width'));
+    }
+
     public function testUrlToImageObjectEntityFromBaseEntity(): void
     {
         $tmpFile = sys_get_temp_dir() . '/jdz_test_' . uniqid() . '.png';
 
         $img = imagecreatetruecolor(200, 100);
         imagepng($img, $tmpFile);
-        imagedestroy($img);
 
         try {
             $entity = new ImageObjectEntity();

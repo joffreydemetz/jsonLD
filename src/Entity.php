@@ -9,12 +9,25 @@ namespace JDZ\JsonLd;
 
 use JDZ\JsonLd\ImageObjectEntity;
 
+/**
+ * A schema.org entity: its properties in `$json`, `@type` from the subclass.
+ * Build it with the subclass's make() and setters, then validate() and export().
+ */
 class Entity implements \JsonSerializable
 {
+  /**
+   * The properties, in order; nested entities stay objects until json_encode(). Public:
+   * read it to walk a list (`$list->json['itemListElement']`).
+   *
+   * @var array<string, mixed>
+   */
   public array $json = [];
   protected string $type;
   protected bool $inContext;
 
+  /**
+   * @param bool $inContext  The top entity of a block: adds `@context` and lets export() print it
+   */
   public function __construct(bool $inContext = false)
   {
     $this->inContext = $inContext;
@@ -26,6 +39,11 @@ class Entity implements \JsonSerializable
     $this->set('@type', $this->type);
   }
 
+  /**
+   * Completes the computed properties (see the subclasses), nested entities included.
+   *
+   * @return $this
+   */
   public function validate()
   {
     foreach ($this->json as $key => $value) {
@@ -37,6 +55,10 @@ class Entity implements \JsonSerializable
     return $this;
   }
 
+  /**
+   * The `<script type="application/ld+json">` block, `''` unless the entity is in context.
+   * `<` and `>` are written `\u003C` / `\u003E`, so no value can close the element.
+   */
   public function export(bool $pretty = true): string
   {
     $str = '';
@@ -57,17 +79,15 @@ class Entity implements \JsonSerializable
     return $str;
   }
 
+  /** The properties, for json_encode(). */
   public function jsonSerialize(): mixed
   {
-    foreach ($this->json as $key => $value) {
-      if ($value instanceof Entity) {
-        $value = $value->json;
-      }
-    }
-
+    // nested entities are serialised by json_encode() itself, through their own
+    // jsonSerialize() (a loop here assigned them to a variable and dropped it)
     return $this->json;
   }
 
+  /** A property, or $default when it is not set. */
   public function get(string $key, mixed $default = null)
   {
     if (isset($this->json[$key])) {
@@ -76,6 +96,12 @@ class Entity implements \JsonSerializable
     return $default;
   }
 
+  /**
+   * Sets a property, unless the value is empty (`null`, `''`, `false`, `[]`): an empty value
+   * is no property. A zero is a value (a free offer's price `'0'`).
+   *
+   * @return $this
+   */
   public function set(string $key, mixed $value)
   {
     // an empty value is no property, a zero is a value (a free offer's price "0")
@@ -85,11 +111,17 @@ class Entity implements \JsonSerializable
     return $this;
   }
 
+  /** Whether a property is set. */
   public function has(string $key): bool
   {
     return isset($this->json[$key]);
   }
 
+  /**
+   * Removes a property.
+   *
+   * @return $this
+   */
   public function clear(string $key)
   {
     if (true === $this->has($key)) {
@@ -98,6 +130,7 @@ class Entity implements \JsonSerializable
     return $this;
   }
 
+  /** An ImageObject of the URL (see ImageObjectEntity::make(): the image is read for its size). */
   public function urlToImageObjectEntity(string $url): ImageObjectEntity
   {
     return (new ImageObjectEntity())

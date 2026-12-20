@@ -1,11 +1,13 @@
 {
     "name": "jdz/jsonld",
     "type": "library",
-    "description": "JDZ JSON LD content manager",
+    "description": "schema.org JSON-LD blocks built from PHP entities",
     "keywords": [
         "JDZ",
         "JSON-LD",
-        "template"
+        "schema.org",
+        "structured-data",
+        "seo"
     ],
     "homepage": "https://jdz.joffreydemetz.com/jsonld",
     "license": "MIT",
@@ -21,6 +23,7 @@
         "php": ">=8.2"
     },
     "require-dev": {
+        "ext-gd": "*",
         "phpunit/phpunit": "^11.0"
     },
     "autoload": {
