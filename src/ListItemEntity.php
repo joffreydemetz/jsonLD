@@ -14,23 +14,23 @@ use JDZ\JsonLd\Entity;
  */
 class ListItemEntity extends Entity
 {
-  protected string $type = 'ListItem';
+    protected string $type = 'ListItem';
 
-  /**
-   * @param int $position  Replaced by the list's own numbering when the item is added to one
-   * @return $this
-   */
-  public function make(string $url, string $name = '', int $position = 0)
-  {
-    $this->set('position', $position);
+    /**
+     * @param int $position  Replaced by the list's own numbering when the item is added to one
+     * @return $this
+     */
+    public function make(string $url, string $name = '', int $position = 0)
+    {
+        $this->set('position', $position);
 
-    $item = [];
-    $item['@id'] = $url;
-    if ('' !== $name) {
-      $item['name'] = $name;
+        $item = [];
+        $item['@id'] = $url;
+        if ('' !== $name) {
+            $item['name'] = $name;
+        }
+        $this->set('item', (object) $item);
+
+        return $this;
     }
-    $this->set('item', (object)$item);
-
-    return $this;
-  }
 }

@@ -13,7 +13,7 @@ try {
         'https://localhost/image.jpg',
         'The Author',
         (new \DateTimeImmutable('2024-09-14 14:14:14'))->format(\DateTime::RFC3339),
-        'The publisher'
+        'The publisher',
     );
     $BlogPostingJsonLD->validate();
 

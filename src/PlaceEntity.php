@@ -15,37 +15,37 @@ use JDZ\JsonLd\GeoCoordinatesEntity;
  */
 class PlaceEntity extends Entity
 {
-  protected string $type = 'Place';
+    protected string $type = 'Place';
 
-  /**
-   * The coordinates are added when both are given.
-   *
-   * @return $this
-   */
-  public function make(string $name, string $mapUrl = '', string $latitude = '', string $longitude = '')
-  {
-    $this->set('name', $name);
+    /**
+     * The coordinates are added when both are given.
+     *
+     * @return $this
+     */
+    public function make(string $name, string $mapUrl = '', string $latitude = '', string $longitude = '')
+    {
+        $this->set('name', $name);
 
-    // "0" is a coordinate (the equator and the Greenwich meridian had no geo)
-    if ('' !== $latitude && '' !== $longitude) {
-      $geo = (new GeoCoordinatesEntity())
-        ->make($latitude, $longitude);
+        // "0" is a coordinate (the equator and the Greenwich meridian had no geo)
+        if ('' !== $latitude && '' !== $longitude) {
+            $geo = (new GeoCoordinatesEntity())
+              ->make($latitude, $longitude);
 
-      $this->setGeo($geo);
+            $this->setGeo($geo);
+        }
+
+        if ($mapUrl) {
+            $this->set('hasMap', $mapUrl);
+        }
+
+        return $this;
     }
 
-    if ($mapUrl) {
-      $this->set('hasMap', $mapUrl);
+    /** @return $this */
+    public function setGeo(GeoCoordinatesEntity $geo)
+    {
+        $this->set('geo', $geo);
+
+        return $this;
     }
-
-    return $this;
-  }
-
-  /** @return $this */
-  public function setGeo(GeoCoordinatesEntity $geo)
-  {
-    $this->set('geo', $geo);
-
-    return $this;
-  }
 }

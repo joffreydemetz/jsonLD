@@ -14,13 +14,13 @@ use JDZ\JsonLd\Entity;
  */
 class WebPageEntity extends Entity
 {
-  protected string $type = 'WebPage';
+    protected string $type = 'WebPage';
 
-  /** @return $this */
-  public function make(string $url)
-  {
-    $this->set('@id', $url);
+    /** @return $this */
+    public function make(string $url)
+    {
+        $this->set('@id', $url);
 
-    return $this;
-  }
+        return $this;
+    }
 }

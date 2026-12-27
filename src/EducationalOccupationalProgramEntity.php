@@ -14,26 +14,26 @@ use JDZ\JsonLd\Entity;
  */
 class EducationalOccupationalProgramEntity extends Entity
 {
-  protected string $type = 'EducationalOccupationalProgram';
+    protected string $type = 'EducationalOccupationalProgram';
 
-  /** @return $this */
-  public function make(string $url)
-  {
-    $this->set('@id', $url);
-    return $this;
-  }
+    /** @return $this */
+    public function make(string $url)
+    {
+        $this->set('@id', $url);
+        return $this;
+    }
 
-  /** @return $this */
-  public function setApplicationStartDate(string $applicationStartDate)
-  {
-    $this->set('applicationStartDate', $applicationStartDate);
-    return $this;
-  }
+    /** @return $this */
+    public function setApplicationStartDate(string $applicationStartDate)
+    {
+        $this->set('applicationStartDate', $applicationStartDate);
+        return $this;
+    }
 
-  /** @return $this */
-  public function setApplicationDeadline(string $applicationDeadline)
-  {
-    $this->set('applicationDeadline', $applicationDeadline);
-    return $this;
-  }
+    /** @return $this */
+    public function setApplicationDeadline(string $applicationDeadline)
+    {
+        $this->set('applicationDeadline', $applicationDeadline);
+        return $this;
+    }
 }

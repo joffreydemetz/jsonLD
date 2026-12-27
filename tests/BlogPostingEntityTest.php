@@ -17,7 +17,7 @@ class BlogPostingEntityTest extends TestCase
             'Blog Title',
             'Summary',
             '2024-06-01',
-            'https://example.com/image.jpg'
+            'https://example.com/image.jpg',
         );
 
         $this->assertEquals('Blog Title', $post->get('headline'));
@@ -41,7 +41,7 @@ class BlogPostingEntityTest extends TestCase
             'https://example.com/img.jpg',
             'John Doe',
             '2024-06-15',
-            'Acme Corp'
+            'Acme Corp',
         );
 
         $this->assertTrue($post->has('author'));

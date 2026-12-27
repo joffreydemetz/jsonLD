@@ -14,5 +14,5 @@ use JDZ\JsonLd\ItemListEntity;
  */
 class BreadcrumbListEntity extends ItemListEntity
 {
-  protected string $type = 'BreadcrumbList';
+    protected string $type = 'BreadcrumbList';
 }

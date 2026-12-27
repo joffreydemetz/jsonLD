@@ -15,25 +15,25 @@ use JDZ\JsonLd\ImageObjectEntity;
  */
 class BrandEntity extends Entity
 {
-  protected string $type = 'Brand';
+    protected string $type = 'Brand';
 
-  /**
-   * @param string $logo  The logo URL, as is (setLogo() takes an ImageObject)
-   * @return $this
-   */
-  public function make(string $name, string $logo = '', string $url = '')
-  {
-    $this->set('name', $name);
-    $this->set('logo', $logo);
-    $this->set('url', $url);
+    /**
+     * @param string $logo  The logo URL, as is (setLogo() takes an ImageObject)
+     * @return $this
+     */
+    public function make(string $name, string $logo = '', string $url = '')
+    {
+        $this->set('name', $name);
+        $this->set('logo', $logo);
+        $this->set('url', $url);
 
-    return $this;
-  }
+        return $this;
+    }
 
-  /** @return $this */
-  public function setLogo(ImageObjectEntity $logo)
-  {
-    $this->set('logo', $logo);
-    return $this;
-  }
+    /** @return $this */
+    public function setLogo(ImageObjectEntity $logo)
+    {
+        $this->set('logo', $logo);
+        return $this;
+    }
 }

@@ -17,45 +17,45 @@ use JDZ\JsonLd\OrganizationEntity;
  */
 class ArticleEntity extends Entity
 {
-  protected string $type = 'Article';
+    protected string $type = 'Article';
 
-  /**
-   * Sets the page (a WebPage of the URL), headline, abstract and publication date.
-   *
-   * @return $this
-   */
-  public function make(string $url, string $headline, string $abstract, string $datePublished)
-  {
-    $this->setMainEntityOfPage(
-      (new WebPageEntity())
-        ->make($url)
-    );
+    /**
+     * Sets the page (a WebPage of the URL), headline, abstract and publication date.
+     *
+     * @return $this
+     */
+    public function make(string $url, string $headline, string $abstract, string $datePublished)
+    {
+        $this->setMainEntityOfPage(
+            (new WebPageEntity())
+            ->make($url),
+        );
 
-    $this->set('headline', $headline);
-    $this->set('abstract', $abstract);
-    $this->set('datePublished', $datePublished);
+        $this->set('headline', $headline);
+        $this->set('abstract', $abstract);
+        $this->set('datePublished', $datePublished);
 
-    return $this;
-  }
+        return $this;
+    }
 
-  /** @return $this */
-  public function setMainEntityOfPage(WebPageEntity $mainEntityOfPage)
-  {
-    $this->set('mainEntityOfPage', $mainEntityOfPage);
-    return $this;
-  }
+    /** @return $this */
+    public function setMainEntityOfPage(WebPageEntity $mainEntityOfPage)
+    {
+        $this->set('mainEntityOfPage', $mainEntityOfPage);
+        return $this;
+    }
 
-  /** @return $this */
-  public function setAuthor(PersonEntity $author)
-  {
-    $this->set('author', $author);
-    return $this;
-  }
+    /** @return $this */
+    public function setAuthor(PersonEntity $author)
+    {
+        $this->set('author', $author);
+        return $this;
+    }
 
-  /** @return $this */
-  public function setPublisher(OrganizationEntity $publisher)
-  {
-    $this->set('publisher', $publisher);
-    return $this;
-  }
+    /** @return $this */
+    public function setPublisher(OrganizationEntity $publisher)
+    {
+        $this->set('publisher', $publisher);
+        return $this;
+    }
 }

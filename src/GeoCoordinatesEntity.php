@@ -14,14 +14,14 @@ use JDZ\JsonLd\Entity;
  */
 class GeoCoordinatesEntity extends Entity
 {
-  protected string $type = 'GeoCoordinates';
+    protected string $type = 'GeoCoordinates';
 
-  /** @return $this */
-  public function make(string $latitude, string $longitude)
-  {
-    $this->set('latitude', $latitude);
-    $this->set('longitude', $longitude);
+    /** @return $this */
+    public function make(string $latitude, string $longitude)
+    {
+        $this->set('latitude', $latitude);
+        $this->set('longitude', $longitude);
 
-    return $this;
-  }
+        return $this;
+    }
 }

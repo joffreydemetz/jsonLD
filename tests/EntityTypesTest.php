@@ -71,7 +71,7 @@ class EntityTypesTest extends TestCase
             . '"offers":{"@type":"Offer","price":"12.50","priceCurrency":"EUR","availability":"https://schema.org/InStock",'
             . '"itemCondition":"https://schema.org/NewCondition"}}' . \PHP_EOL
             . '</script>' . \PHP_EOL,
-            $product->export(false)
+            $product->export(false),
         );
     }
 }

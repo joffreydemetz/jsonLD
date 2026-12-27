@@ -14,13 +14,13 @@ use JDZ\JsonLd\Entity;
  */
 class PersonEntity extends Entity
 {
-  protected string $type = 'Person';
+    protected string $type = 'Person';
 
-  /** @return $this */
-  public function make(string $name)
-  {
-    $this->set('name', $name);
+    /** @return $this */
+    public function make(string $name)
+    {
+        $this->set('name', $name);
 
-    return $this;
-  }
+        return $this;
+    }
 }
