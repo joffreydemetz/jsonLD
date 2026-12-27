@@ -2,32 +2,47 @@
 
 ## From 1.x to 2.0.0
 
-2.0.0 requires **PHP 8.5**. Until you move, stay on `^1.1`: 1.1.0 runs on PHP 8.2 to 8.6 without a
-deprecation and keeps receiving fixes on the `1.1` branch.
+2.0.0 requires **PHP 8.5** and runs on 8.6. On PHP 8.2 to 8.4, stay on the 1.1 line (`^1.1`): it still gets
+fixes. The JSON is the same but for the size of the images.
 
-### Requirements
+### Images are not read any more
 
-- `"php": ">=8.5"`; the test suite moves to PHPUnit 13.
+`ImageObjectEntity::make($url)`, `urlToImageObjectEntity($url)` and the `$logo` of `OrganizationEntity::make()`
+(and `SellerEntity`'s) set the URL alone. In 1.x they opened the image for its width and height, which
+downloaded it on every page.
 
-### Strict types
+```php
+// the size you know
+$logo = (new ImageObjectEntity())->make('https://example.com/logo.png', 200, 80);
+$organization = (new OrganizationEntity())->make('Acme', 'https://example.com/', '')->setLogo($logo);
 
-Every file in `src/` declares `strict_types=1`. Your own calls are not affected: strict mode follows
-the file that makes the call. A strict caller must pass the declared types: a string to
-`OfferEntity::make()`'s prices, an int to `ItemListEntity::make()`'s count.
+// as in 1.x: read it now (a local path is quick, a URL is downloaded)
+$logo = (new ImageObjectEntity())->make($url)->readSize();
+```
+
+### Counts
+
+- `ItemListEntity::make($url, ?int $numberOfItems = null)`: without a count, `validate()` counts the items.
+- `AggregateOfferEntity::make($low, $high, $currency, ?int $offerCount = null)`: the same. A strict file must
+  pass an int; the JSON holds an integer where it held a string.
 
 ### Removed
 
-- `ProductEntity::addOffer()`'s `$index` parameter (deprecated in 1.0.4; it never did anything).
-- `OfferEntity::AVAILABLE_USED` (deprecated in 1.1.0): use `OfferEntity::CONDITION_USED`.
+| 1.x | 2.0.0 |
+|---|---|
+| `OfferEntity::AVAILABLE_USED` (deprecated since 1.1.0) | `OfferEntity::CONDITION_USED`: the same value |
+| `ProductEntity::addOffer($offer, $index)` (`$index` deprecated since 1.0.4) | `addOffer($offer)`: the index did nothing |
 
-### Changed
+`OfferEntity::AVAILABLE_DISCOUNTINUED` was misspelt: use `AVAILABLE_DISCONTINUED`. The old name goes in 3.0.0.
 
-- **Return types**: the fluent methods declare `: static`, `Entity::get()` `: mixed`, `validate()`
-  `: static`. A subclass that overrides one of them must declare it too.
-- **`Entity` is abstract**: `new Entity()` failed anyway (no `@type`).
-- **Counts**: `ItemListEntity::make(string $url, ?int $numberOfItems = null)`; with `null`,
-  `validate()` counts the items. `AggregateOfferEntity::make()` takes `?int $offerCount = null`
-  the same way (an integer in the JSON, as when it is counted).
-- **`OfferEntity::setCategory(string|int $category)`** (schema.org's `category` is text).
-- **Image size**: `ImageObjectEntity::make()` no longer downloads the image; the width and height
-  are given, or the probe is asked for explicitly.
+### If you extend an entity
+
+- The fluent methods and `validate()` declare `: static`, `get()` `: mixed`: an override must declare it too.
+- `Entity` is abstract: `new Entity()` failed already.
+- `OfferEntity`'s lists of accepted values are private constants.
+
+### Also in 2.0.0
+
+- `declare(strict_types=1)` in every file. It applies to the package's own code: how your code calls it
+  does not change.
+- PHPUnit 13 for the package's own tests.

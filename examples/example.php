@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require_once realpath(__DIR__ . '/../vendor/autoload.php');
 
 try {
@@ -26,9 +28,13 @@ try {
     echo 'GeoCoordinatesJsonLD' . "\n";
     echo $GeoCoordinatesJsonLD->export($pretty) . "\n\n";
 
-    //$jsonLd = (new \JDZ\JsonLd\ItemListEntity(true))
-    //    ->make($this->router->getCurrentUrl(), $total);
+    $ItemListJsonLD = (new \JDZ\JsonLd\ItemListEntity(true))
+        ->make('https://localhost/blog/')
+        ->addListItemWithUrl('https://localhost/blog/article/', 'My Article')
+        ->validate();
 
+    echo 'ItemListJsonLD' . "\n";
+    echo $ItemListJsonLD->export($pretty) . "\n\n";
 } catch (\Throwable $e) {
     echo $e->getMessage();
 }

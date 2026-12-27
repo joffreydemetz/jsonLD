@@ -12,7 +12,8 @@ composer require jdz/jsonld
 
 ## Requirements
 
-- PHP 8.2 or higher (tested on PHP 8.2 to 8.6), no other dependency
+- PHP 8.5 or higher (tested on 8.5 and 8.6), no other dependency; on PHP 8.2 to 8.4, use the 1.1
+  line (`^1.1`)
 
 ## How it works
 
@@ -24,8 +25,9 @@ Every schema.org type is an entity class in `JDZ\JsonLd\` extending `Entity`:
 - `make(...)` sets the type's main properties and returns the entity.
 - `validate()` completes derived values and recurses into nested entities: an
   `AggregateOffer`'s currency, price range and offer count, an `ItemList`'s item
-  count. Each only when it is not set, so the values given to `make()` win: an
-  `ItemListEntity::make($url, $count)` keeps `$count`. Prices compare as numbers
+  count. Each only when it is not set, so the values given to `make()` win: give
+  `ItemListEntity::make($url, $count)` a count when the list shows a part of the
+  items, and leave it out to have them counted. Prices compare as numbers
   (`9,90` reads 9.90) and keep their form; an offer without a numeric price is
   left out of the range.
 - `export(bool $pretty = true)` returns the
@@ -36,10 +38,10 @@ Every schema.org type is an entity class in `JDZ\JsonLd\` extending `Entity`:
   skips empty values (`null`, `''`, `false`, `[]`) and keeps a zero. The
   properties are the public `$json` array (nested entities stay objects there);
   `jsonSerialize()` returns it, so `json_encode($entity)` gives the JSON alone.
-- `urlToImageObjectEntity($url)` (on any entity) and `ImageObjectEntity::make($url)`
-  read the image for its width and height: a remote URL is **downloaded while
-  the page renders** (PHP's socket timeout applies), and an unreadable image just
-  has no size. `OrganizationEntity::make()` does it for a non-empty `$logo`.
+- Images: `ImageObjectEntity::make($url, $width, $height)` takes the size when you
+  know it. `readSize()` reads it from the image: a remote one is **downloaded**
+  (PHP's socket timeout applies), so do not call it while a page renders. An
+  image that cannot be read leaves the size as it is.
 
 Lists: `ItemListEntity::make()` (and `BreadcrumbListEntity`'s) **empties the
 list**, so call it first, then add the items; positions are numbered 1, 2, … per
@@ -112,7 +114,7 @@ echo $product->validate()->export(true);
 use JDZ\JsonLd\BreadcrumbListEntity;
 
 $crumbs = (new BreadcrumbListEntity(true))
-    ->make('https://example.com/shop/mug/', 3)
+    ->make('https://example.com/shop/mug/')
     ->addListItemWithUrl('https://example.com/', 'Home')
     ->addListItemWithUrl('https://example.com/shop/', 'Shop')
     ->addListItemWithUrl('https://example.com/shop/mug/', 'Blue mug');
@@ -127,15 +129,15 @@ echo $crumbs->validate()->export(false);
 | `ArticleEntity` | `$url, $headline, $abstract, $datePublished` | `setMainEntityOfPage()`, `setAuthor()`, `setPublisher()` |
 | `BlogPostingEntity` | `$url, $headline, $abstract, $datePublished, $image, $author = '', $dateModified = '', $publisher = ''` | `setMainEntityOfPage()`, `setAuthor()`, `setPublisher()` |
 | `WebPageEntity` | `$url` | |
-| `ImageObjectEntity` | `$url` | |
+| `ImageObjectEntity` | `$url, ?int $width = null, ?int $height = null` | `readSize()` |
 | `PersonEntity` | `$name` | |
-| `OrganizationEntity` | `$name, $url, $logo, $email = '', $telephone = ''` | |
+| `OrganizationEntity` | `$name, $url, $logo, $email = '', $telephone = ''` | `setLogo()` |
 | `SellerEntity` | same as `OrganizationEntity` | |
 | `BrandEntity` | `$name, $logo = '', $url = ''` | `setLogo()` |
 | `ProductEntity` | `$name, $sku, $description, $image, $url` | `setBrand()`, `setLogo()`, `addOffer()`, `addOffers()` (an `AggregateOfferEntity`) |
-| `OfferEntity` | `$price, $priceCurrency, $availability = AVAILABLE_IN_STOCK, $condition = CONDITION_NEW` | `setAvailability()`, `setItemCondition()`, `setCategory()`, `setUrl()`, `setSeller()`; `AVAILABLE_*` availabilities and `CONDITION_*` conditions (`CONDITION_USED` since 1.1.0; `AVAILABLE_USED`, the same value, is deprecated). An unknown availability is taken as in stock, an unknown condition as new. |
-| `AggregateOfferEntity` | `$lowPrice, $highPrice, $priceCurrency, $offerCount` | `init()`, `addOfferItem()` |
-| `ItemListEntity` | `$url, int $numberOfItems` | `addListItem()`, `addListItemWithUrl()` |
+| `OfferEntity` | `$price, $priceCurrency, $availability = AVAILABLE_IN_STOCK, $condition = CONDITION_NEW` | `setAvailability()`, `setItemCondition()`, `setCategory()`, `setUrl()`, `setSeller()`; `AVAILABLE_*` availabilities and `CONDITION_*` conditions. An unknown availability is taken as in stock, an unknown condition as new. |
+| `AggregateOfferEntity` | `$lowPrice, $highPrice, $priceCurrency, ?int $offerCount = null` | `init()`, `addOfferItem()` |
+| `ItemListEntity` | `$url, ?int $numberOfItems = null` | `addListItem()`, `addListItemWithUrl()` |
 | `BreadcrumbListEntity` | same as `ItemListEntity` | |
 | `ListItemEntity` | `$url, $name = '', int $position = 0` | |
 | `PlaceEntity` | `$name, $mapUrl = '', $latitude = '', $longitude = ''` | `setGeo()` |
@@ -150,7 +152,7 @@ composer test
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) lists what 2.0.0 changes.
+See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) shows how to move from 1.x to 2.0.0.
 
 ## License
 

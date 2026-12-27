@@ -2,6 +2,37 @@
 
 All notable changes to `jdz/jsonld`. Versions follow [semantic versioning](https://semver.org/).
 
+## 2.0.0 — 2026-12-27
+
+PHP >= 8.5, tested on 8.5 and 8.6. The 1.1 line stays open for fixes on PHP 8.2 to 8.4. How to move:
+[UPGRADE.md](UPGRADE.md).
+
+### Changed
+
+- `ImageObjectEntity::make()` no longer opens the image: it downloaded a remote one while the page rendered.
+  It takes the width and height; `readSize()` reads them. The same goes for `urlToImageObjectEntity()` and
+  the logo of `OrganizationEntity::make()`, which lose their size in the output.
+- `ItemListEntity::make()` and `AggregateOfferEntity::make()`: the count is optional, and `validate()` counts
+  the items or offers when it is left out. `offerCount` is an integer in the JSON (a string from `make()`).
+- `OfferEntity::setCategory()` takes a name or a URL as well as an id.
+- `Entity` is abstract. The fluent methods declare `: static`, `get()` `: mixed`.
+- `declare(strict_types=1)` in every file.
+
+### Added
+
+- `ImageObjectEntity::readSize()`, `OrganizationEntity::setLogo()` (a seller has it too).
+- `OfferEntity::AVAILABLE_DISCONTINUED`. The misspelt `AVAILABLE_DISCOUNTINUED` still works, deprecated.
+
+### Removed
+
+- `OfferEntity::AVAILABLE_USED`: use `CONDITION_USED`.
+- The `$index` parameter of `ProductEntity::addOffer()`, which did nothing.
+- For subclasses: `OfferEntity::$validAvailableStatus` and `$validItemConditionStatus`.
+
+### Tests
+
+- PHPUnit 13.
+
 ## 1.1.0 — 2026-12-20
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.

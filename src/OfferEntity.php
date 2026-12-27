@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
@@ -7,34 +9,31 @@
 
 namespace JDZ\JsonLd;
 
-use JDZ\JsonLd\Entity;
-use JDZ\JsonLd\SellerEntity;
-
 /**
  * schema.org Offer: price, currency, availability, item condition.
  * The AVAILABLE_* constants are the availabilities, CONDITION_* the item conditions.
  */
 class OfferEntity extends Entity
 {
-    public const AVAILABLE_IN_STOCK = 'InStock';
-    public const AVAILABLE_IN_STORE_ONLY = 'InStoreOnly';
-    public const AVAILABLE_ONLINE_ONLY = 'OnlineOnly';
-    public const AVAILABLE_SOLD_OUT = 'SoldOut';
-    public const AVAILABLE_PRE_ORDER = 'PreOrder';
-    public const AVAILABLE_PRE_SALE = 'PreSale';
-    public const AVAILABLE_DISCOUNTINUED = 'Discontinued';
-    public const AVAILABLE_LIMITED_AVAILABILITY = 'LimitedAvailability';
-    public const AVAILABLE_OUT_OF_STOCK = 'OutOfStock';
+    public const string AVAILABLE_IN_STOCK = 'InStock';
+    public const string AVAILABLE_IN_STORE_ONLY = 'InStoreOnly';
+    public const string AVAILABLE_ONLINE_ONLY = 'OnlineOnly';
+    public const string AVAILABLE_SOLD_OUT = 'SoldOut';
+    public const string AVAILABLE_PRE_ORDER = 'PreOrder';
+    public const string AVAILABLE_PRE_SALE = 'PreSale';
+    public const string AVAILABLE_DISCONTINUED = 'Discontinued';
+    /** @deprecated since 2.0.0, removed in 3.0.0: misspelt, use AVAILABLE_DISCONTINUED */
+    public const string AVAILABLE_DISCOUNTINUED = self::AVAILABLE_DISCONTINUED;
+    public const string AVAILABLE_LIMITED_AVAILABILITY = 'LimitedAvailability';
+    public const string AVAILABLE_OUT_OF_STOCK = 'OutOfStock';
 
-    public const CONDITION_NEW = 'NewCondition';
-    public const CONDITION_DAMAGED = 'DamagedCondition';
-    public const CONDITION_REFURBISHED = 'RefurbishedCondition';
-    public const CONDITION_USED = 'UsedCondition';
-    /** @deprecated since 1.1.0, removed in 2.0.0: a condition, use CONDITION_USED */
-    public const AVAILABLE_USED = self::CONDITION_USED;
+    public const string CONDITION_NEW = 'NewCondition';
+    public const string CONDITION_DAMAGED = 'DamagedCondition';
+    public const string CONDITION_REFURBISHED = 'RefurbishedCondition';
+    public const string CONDITION_USED = 'UsedCondition';
 
-    protected array $validAvailableStatus = [
-        self::AVAILABLE_DISCOUNTINUED,
+    private const array AVAILABILITIES = [
+        self::AVAILABLE_DISCONTINUED,
         self::AVAILABLE_IN_STOCK,
         self::AVAILABLE_IN_STORE_ONLY,
         self::AVAILABLE_LIMITED_AVAILABILITY,
@@ -45,7 +44,7 @@ class OfferEntity extends Entity
         self::AVAILABLE_SOLD_OUT,
     ];
 
-    protected array $validItemConditionStatus = [
+    private const array CONDITIONS = [
         self::CONDITION_NEW,
         self::CONDITION_DAMAGED,
         self::CONDITION_REFURBISHED,
@@ -56,9 +55,8 @@ class OfferEntity extends Entity
 
     /**
      * @param string $price  As written: `'0'` is kept (a free offer)
-     * @return $this
      */
-    public function make(string $price, string $priceCurrency, string $availability = self::AVAILABLE_IN_STOCK, string $condition = self::CONDITION_NEW)
+    public function make(string $price, string $priceCurrency, string $availability = self::AVAILABLE_IN_STOCK, string $condition = self::CONDITION_NEW): static
     {
         $this->set('price', $price);
         $this->set('priceCurrency', $priceCurrency);
@@ -71,12 +69,10 @@ class OfferEntity extends Entity
 
     /**
      * An AVAILABLE_* value; any other is taken as AVAILABLE_IN_STOCK.
-     *
-     * @return $this
      */
-    public function setAvailability(string $availability = self::AVAILABLE_IN_STOCK)
+    public function setAvailability(string $availability = self::AVAILABLE_IN_STOCK): static
     {
-        if (!in_array($availability, $this->validAvailableStatus)) {
+        if (!in_array($availability, self::AVAILABILITIES, true)) {
             $availability = self::AVAILABLE_IN_STOCK;
         }
         $this->set('availability', 'https://schema.org/' . $availability);
@@ -86,12 +82,10 @@ class OfferEntity extends Entity
 
     /**
      * A CONDITION_* value; any other is taken as CONDITION_NEW.
-     *
-     * @return $this
      */
-    public function setItemCondition(string $itemCondition = self::CONDITION_NEW)
+    public function setItemCondition(string $itemCondition = self::CONDITION_NEW): static
     {
-        if (!in_array($itemCondition, $this->validItemConditionStatus)) {
+        if (!in_array($itemCondition, self::CONDITIONS, true)) {
             $itemCondition = self::CONDITION_NEW;
         }
         $this->set('itemCondition', 'https://schema.org/' . $itemCondition);
@@ -100,11 +94,9 @@ class OfferEntity extends Entity
     }
 
     /**
-     * A product category id (Google's taxonomy).
-     *
-     * @return $this
+     * A product category: its name, URL, or id in Google's taxonomy.
      */
-    public function setCategory(int $category)
+    public function setCategory(string|int $category): static
     {
         $this->set('category', $category);
         return $this;
@@ -112,17 +104,14 @@ class OfferEntity extends Entity
 
     /**
      * The offer's page.
-     *
-     * @return $this
      */
-    public function setUrl(string $url)
+    public function setUrl(string $url): static
     {
         $this->set('url', $url);
         return $this;
     }
 
-    /** @return $this */
-    public function setSeller(SellerEntity $seller)
+    public function setSeller(SellerEntity $seller): static
     {
         $this->set('seller', $seller);
         return $this;

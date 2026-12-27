@@ -1,14 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
 namespace JDZ\JsonLd;
-
-use JDZ\JsonLd\Entity;
-use JDZ\JsonLd\OfferEntity;
 
 /**
  * schema.org AggregateOffer: several offers of a product, with their price range.
@@ -21,14 +20,11 @@ class AggregateOfferEntity extends Entity
      * Completes priceCurrency (the first offer's), lowPrice, highPrice and offerCount from the
      * offers, each only when it is not set: make()'s values win. Prices compare as numbers
      * (`9,90` reads 9.90) and keep their form; an offer without a numeric price is left out.
-     *
-     * @return $this
      */
-    public function validate()
+    public function validate(): static
     {
-        // [number, price as given]: prices compare as numbers, a decimal comma included
-        // ('9,90' was above '12,90' as text); an offer without a numeric price is left out
-        // (one without price made both bounds disappear)
+        // [number, price as given]: prices compare as numbers, a decimal comma included; an
+        // offer without a numeric price is left out
         $lowPrice = null;
         $highPrice = null;
         $priceCurrency = null;
@@ -77,10 +73,8 @@ class AggregateOfferEntity extends Entity
 
     /**
      * Starts the offers list, unless there is one.
-     *
-     * @return $this
      */
-    public function init()
+    public function init(): static
     {
         if (!isset($this->json['offers'])) {
             $this->json['offers'] = [];
@@ -91,24 +85,22 @@ class AggregateOfferEntity extends Entity
     /**
      * Sets the price range and the count given (validate() keeps them), and starts the offers.
      *
-     * @return $this
+     * @param int|null $offerCount  null lets validate() count the offers
      */
-    public function make(string $lowPrice, string $highPrice, string $priceCurrency, string $offerCount)
+    public function make(string $lowPrice, string $highPrice, string $priceCurrency, ?int $offerCount = null): static
     {
         $this->set('lowPrice', $lowPrice);
         $this->set('highPrice', $highPrice);
         $this->set('priceCurrency', $priceCurrency);
-        $this->set('offerCount', $offerCount);
+        null === $offerCount ? $this->clear('offerCount') : $this->set('offerCount', $offerCount);
 
         return $this->init();
     }
 
     /**
      * Adds an offer, its position the next of this aggregate.
-     *
-     * @return $this
      */
-    public function addOfferItem(OfferEntity $offer)
+    public function addOfferItem(OfferEntity $offer): static
     {
         // position is per aggregate: the next slot of THIS instance
         $offer->set('position', count($this->json['offers'] ?? []) + 1);

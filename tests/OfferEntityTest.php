@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\JsonLd\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -72,7 +74,7 @@ class OfferEntityTest extends TestCase
             OfferEntity::CONDITION_NEW,
             OfferEntity::CONDITION_DAMAGED,
             OfferEntity::CONDITION_REFURBISHED,
-            OfferEntity::AVAILABLE_USED,
+            OfferEntity::CONDITION_USED,
         ];
 
         foreach ($conditions as $condition) {
@@ -82,11 +84,15 @@ class OfferEntityTest extends TestCase
         }
     }
 
-    /** 1.1.0: CONDITION_USED, the name AVAILABLE_USED should have had */
+    /** 2.0.0: the misspelt name still works */
+    public function testDiscontinued(): void
+    {
+        $this->assertSame(OfferEntity::AVAILABLE_DISCONTINUED, OfferEntity::AVAILABLE_DISCOUNTINUED);
+        $this->assertSame('https://schema.org/Discontinued', (new OfferEntity())->setAvailability(OfferEntity::AVAILABLE_DISCONTINUED)->get('availability'));
+    }
+
     public function testConditionUsed(): void
     {
-        $this->assertSame(OfferEntity::AVAILABLE_USED, OfferEntity::CONDITION_USED);
-
         $offer = (new OfferEntity())->make('5', 'EUR', OfferEntity::AVAILABLE_IN_STOCK, OfferEntity::CONDITION_USED);
         $this->assertSame('https://schema.org/UsedCondition', $offer->get('itemCondition'));
     }
@@ -96,8 +102,10 @@ class OfferEntityTest extends TestCase
         $offer = new OfferEntity();
         $result = $offer->setCategory(42);
 
-        $this->assertEquals(42, $offer->get('category'));
+        $this->assertSame(42, $offer->get('category'));
         $this->assertSame($offer, $result);
+        // 2.0.0: a name or a URL too
+        $this->assertSame('Mugs', $offer->setCategory('Mugs')->get('category'));
     }
 
     public function testSetUrl(): void

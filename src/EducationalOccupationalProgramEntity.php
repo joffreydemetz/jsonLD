@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
 namespace JDZ\JsonLd;
-
-use JDZ\JsonLd\Entity;
 
 /**
  * schema.org EducationalOccupationalProgram, identified by its URL (`@id`).
@@ -16,22 +16,19 @@ class EducationalOccupationalProgramEntity extends Entity
 {
     protected string $type = 'EducationalOccupationalProgram';
 
-    /** @return $this */
-    public function make(string $url)
+    public function make(string $url): static
     {
         $this->set('@id', $url);
         return $this;
     }
 
-    /** @return $this */
-    public function setApplicationStartDate(string $applicationStartDate)
+    public function setApplicationStartDate(string $applicationStartDate): static
     {
         $this->set('applicationStartDate', $applicationStartDate);
         return $this;
     }
 
-    /** @return $this */
-    public function setApplicationDeadline(string $applicationDeadline)
+    public function setApplicationDeadline(string $applicationDeadline): static
     {
         $this->set('applicationDeadline', $applicationDeadline);
         return $this;

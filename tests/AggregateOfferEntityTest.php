@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\JsonLd\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -11,7 +13,7 @@ class AggregateOfferEntityTest extends TestCase
     public function testMake(): void
     {
         $agg = new AggregateOfferEntity();
-        $result = $agg->make('10.00', '99.99', 'EUR', '5');
+        $result = $agg->make('10.00', '99.99', 'EUR', 5);
 
         $this->assertEquals('10.00', $agg->get('lowPrice'));
         $this->assertEquals('99.99', $agg->get('highPrice'));
@@ -24,7 +26,7 @@ class AggregateOfferEntityTest extends TestCase
     public function testAddOfferItem(): void
     {
         $agg = new AggregateOfferEntity();
-        $agg->make('10', '50', 'USD', '2');
+        $agg->make('10', '50', 'USD', 2);
 
         $offer = new OfferEntity();
         $offer->make('25.00', 'USD');
@@ -63,7 +65,7 @@ class AggregateOfferEntityTest extends TestCase
     public function testValidateDoesNotOverrideExplicitValues(): void
     {
         $agg = new AggregateOfferEntity();
-        $agg->make('5.00', '100.00', 'GBP', '10');
+        $agg->make('5.00', '100.00', 'GBP', 10);
 
         $offer = new OfferEntity();
         $offer->make('25.00', 'GBP');
@@ -118,5 +120,18 @@ class AggregateOfferEntityTest extends TestCase
         $this->assertIsArray($agg->json['offers']);
         $this->assertEmpty($agg->json['offers']);
         $this->assertSame($agg, $result);
+    }
+
+    /** 2.0.0: the count is an integer in both cases, and may be left to validate() */
+    public function testTheCountOfMakeIsOptional(): void
+    {
+        $agg = (new AggregateOfferEntity())->make('5', '9', 'EUR');
+        $agg->addOfferItem((new OfferEntity())->make('5', 'EUR'))->addOfferItem((new OfferEntity())->make('9', 'EUR'));
+
+        $this->assertFalse($agg->has('offerCount'));
+        $this->assertSame(2, $agg->validate()->get('offerCount'));
+        $this->assertSame(40, $agg->make('5', '9', 'EUR', 40)->validate()->get('offerCount'));
+        // null again: counted again
+        $this->assertSame(2, $agg->make('5', '9', 'EUR')->validate()->get('offerCount'));
     }
 }

@@ -1,16 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
 namespace JDZ\JsonLd;
-
-use JDZ\JsonLd\Entity;
-use JDZ\JsonLd\WebPageEntity;
-use JDZ\JsonLd\PersonEntity;
-use JDZ\JsonLd\OrganizationEntity;
 
 /**
  * schema.org BlogPosting, its page as mainEntityOfPage.
@@ -21,11 +18,9 @@ class BlogPostingEntity extends Entity
 
     /**
      * Sets the page, headline, abstract, image and dates; an author name gives a Person, a
-     * publisher name an Organization (without logo, so nothing is downloaded).
-     *
-     * @return $this
+     * publisher name an Organization.
      */
-    public function make(string $url, string $headline, string $abstract, string $datePublished, string $image, string $author = '', string $dateModified = '', string $publisher = '')
+    public function make(string $url, string $headline, string $abstract, string $datePublished, string $image, string $author = '', string $dateModified = '', string $publisher = ''): static
     {
         $this->setMainEntityOfPage(
             (new WebPageEntity())
@@ -55,24 +50,21 @@ class BlogPostingEntity extends Entity
         return $this;
     }
 
-    /** @return $this */
-    public function setMainEntityOfPage(WebPageEntity $mainEntityOfPage)
+    public function setMainEntityOfPage(WebPageEntity $mainEntityOfPage): static
     {
         $this->set('mainEntityOfPage', $mainEntityOfPage);
 
         return $this;
     }
 
-    /** @return $this */
-    public function setAuthor(PersonEntity $author)
+    public function setAuthor(PersonEntity $author): static
     {
         $this->set('author', $author);
 
         return $this;
     }
 
-    /** @return $this */
-    public function setPublisher(OrganizationEntity $publisher)
+    public function setPublisher(OrganizationEntity $publisher): static
     {
         $this->set('publisher', $publisher);
 

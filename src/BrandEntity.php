@@ -1,14 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
 namespace JDZ\JsonLd;
-
-use JDZ\JsonLd\Entity;
-use JDZ\JsonLd\ImageObjectEntity;
 
 /**
  * schema.org Brand.
@@ -19,9 +18,8 @@ class BrandEntity extends Entity
 
     /**
      * @param string $logo  The logo URL, as is (setLogo() takes an ImageObject)
-     * @return $this
      */
-    public function make(string $name, string $logo = '', string $url = '')
+    public function make(string $name, string $logo = '', string $url = ''): static
     {
         $this->set('name', $name);
         $this->set('logo', $logo);
@@ -30,8 +28,7 @@ class BrandEntity extends Entity
         return $this;
     }
 
-    /** @return $this */
-    public function setLogo(ImageObjectEntity $logo)
+    public function setLogo(ImageObjectEntity $logo): static
     {
         $this->set('logo', $logo);
         return $this;

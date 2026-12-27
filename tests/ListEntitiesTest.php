@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\JsonLd\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -68,15 +70,24 @@ class ListEntitiesTest extends TestCase
     public function testItemListValidateCalculatesCount(): void
     {
         $list = new ItemListEntity();
-        $list->make('https://example.com', 0);
-        $list->clear('numberOfItems');
+        $list->make('https://example.com');
 
         $list->addListItemWithUrl('https://example.com/1', 'One');
         $list->addListItemWithUrl('https://example.com/2', 'Two');
 
         $list->validate();
 
-        $this->assertEquals(2, $list->get('numberOfItems'));
+        $this->assertSame(2, $list->get('numberOfItems'));
+    }
+
+    /** the count given wins: a page of a longer list */
+    public function testItemListKeepsTheCountGiven(): void
+    {
+        $list = (new ItemListEntity())->make('https://example.com', 40)->addListItemWithUrl('https://example.com/1');
+
+        $this->assertSame(40, $list->validate()->get('numberOfItems'));
+        // made again without a count: counted
+        $this->assertSame(0, $list->make('https://example.com')->validate()->get('numberOfItems'));
     }
 
     /** 1.1.0: a list with no item validates (a warning, then a TypeError) */

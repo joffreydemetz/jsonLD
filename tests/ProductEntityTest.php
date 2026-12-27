@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\JsonLd\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -51,7 +53,7 @@ class ProductEntityTest extends TestCase
     {
         $product = new ProductEntity();
         $aggregate = new AggregateOfferEntity();
-        $aggregate->make('10', '50', 'EUR', '3');
+        $aggregate->make('10', '50', 'EUR', 3);
 
         $result = $product->addOffers($aggregate);
 

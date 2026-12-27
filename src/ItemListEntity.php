@@ -1,14 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
 namespace JDZ\JsonLd;
-
-use JDZ\JsonLd\Entity;
-use JDZ\JsonLd\ListItemEntity;
 
 /**
  * schema.org ItemList: numbered ListItem entries.
@@ -19,14 +18,11 @@ class ItemListEntity extends Entity
 
     /**
      * Sets numberOfItems to the item count when it is not set; make()'s count wins.
-     *
-     * @return $this
      */
-    public function validate()
+    public function validate(): static
     {
         if (false === $this->has('numberOfItems')) {
-            // a list with no item counts 0 (a warning, then a TypeError)
-            $this->set('numberOfItems', count($this->json['itemListElement'] ?? []));
+            $this->set('numberOfItems', $this->countItems());
         }
 
         return parent::validate();
@@ -35,12 +31,13 @@ class ItemListEntity extends Entity
     /**
      * Sets the URL and the count, and **empties the list**: call it before adding items.
      *
-     * @return $this
+     * @param int|null $numberOfItems  When the list shows a part of the items, how many there are;
+     *                                 null lets validate() count those of the list
      */
-    public function make(string $url, int $numberOfItems)
+    public function make(string $url, ?int $numberOfItems = null): static
     {
         $this->set('url', $url);
-        $this->set('numberOfItems', $numberOfItems);
+        null === $numberOfItems ? $this->clear('numberOfItems') : $this->set('numberOfItems', $numberOfItems);
 
         $this->json['itemListElement'] = [];
 
@@ -49,10 +46,8 @@ class ItemListEntity extends Entity
 
     /**
      * Adds a ListItem of a URL and a name.
-     *
-     * @return $this
      */
-    public function addListItemWithUrl(string $url, string $name = '')
+    public function addListItemWithUrl(string $url, string $name = ''): static
     {
         $listItem = (new ListItemEntity())
           ->make($url, $name);
@@ -64,17 +59,20 @@ class ItemListEntity extends Entity
 
     /**
      * Adds an item, its position the next of this list (1, 2, …).
-     *
-     * @return $this
      */
-    public function addListItem(ListItemEntity $listItem)
+    public function addListItem(ListItemEntity $listItem): static
     {
         // position is per list: the next slot of THIS instance, never a counter
         // shared across instances (or across subclasses, as a static would be)
-        $listItem->set('position', count($this->json['itemListElement'] ?? []) + 1);
+        $listItem->set('position', $this->countItems() + 1);
 
         $this->json['itemListElement'][] = $listItem;
 
         return $this;
+    }
+
+    private function countItems(): int
+    {
+        return count($this->json['itemListElement'] ?? []);
     }
 }

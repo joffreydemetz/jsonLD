@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
 namespace JDZ\JsonLd;
-
-use JDZ\JsonLd\Entity;
 
 /**
  * schema.org Person.
@@ -16,8 +16,7 @@ class PersonEntity extends Entity
 {
     protected string $type = 'Person';
 
-    /** @return $this */
-    public function make(string $name)
+    public function make(string $name): static
     {
         $this->set('name', $name);
 

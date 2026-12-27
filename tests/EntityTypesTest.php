@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\JsonLd\Tests;
 
 use JDZ\JsonLd\AggregateOfferEntity;
